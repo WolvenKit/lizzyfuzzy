@@ -104,6 +104,7 @@ export function reopenTicket(ticketNumber: number) {
     const trueNumber = ticketNumber - 1
 
     const channel = db.query(`SELECT * FROM channels WHERE id = ${trueNumber} AND active = 1`).get() as Channel
+    console.log(channel)
 
     if (!channel || !channel.discordid) return
 
@@ -114,6 +115,7 @@ export function forCloseTicket(ticketNumber: number) {
     const trueNumber = ticketNumber - 1
 
     const channel = db.query(`SELECT * FROM channels WHERE id = ${trueNumber} AND active = 1`).get() as Channel
+    console.log(channel)
 
     if (!channel || !channel.discordid) return
 
