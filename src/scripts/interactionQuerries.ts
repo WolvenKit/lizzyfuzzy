@@ -117,7 +117,7 @@ export function fixbrokenTicket(ticketNumber: number) {
 
     if (!channel || !channel.discordid) return
 
-    const action = db.prepare(`UPDATE channels SET active = 1 WHERE active = 0 AND discordid = ${channel.discordid}`).run()
+    const action = db.prepare(`UPDATE channels SET active = 0 WHERE active = 1 AND discordid = ${channel.discordid}`).run()
     return { action, channel }
 }
 
