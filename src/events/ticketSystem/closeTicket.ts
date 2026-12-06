@@ -220,64 +220,69 @@ export default event('interactionCreate', async ({ client }, Interaction) => {
                     components: [dmContainer],
                     flags: MessageFlags.IsComponentsV2,
                 })
+
+                const DMChannel = await user.createDM()
+
+                DMChannel.send({
+                    content: 'A moderator has closed the ticket.',
+                })
+
+                db.prepare(`UPDATE channels SET active = 0 WHERE active = 1 AND discordid = ${user.id}`).run()
+
+                const container = new ContainerBuilder()
+                    .addSectionComponents(
+                        new SectionBuilder()
+                            .addTextDisplayComponents(
+                                new TextDisplayBuilder().setContent(
+                                    [
+                                        '# Information',
+                                        '__**USER ID**__: `' + user.id + '`',
+                                        '__**USERNAME**__: `' + user.displayName + '`',
+                                        '__**MODERATION ACTION**__:' + ban ? 'Not banned' : 'banned',
+                                        '__**REASON**__:' + ban ? 'No reason' : ban!.reason,
+                                        '',
+                                    ].join('\n')
+                                )
+                            )
+                            .setThumbnailAccessory(
+                                new ThumbnailBuilder().setURL(
+                                    channelTicket.userimage || 'https://dweeb.faizo.net/media/defaults/dweeb-default-thumbnail.jpg'
+                                )
+                            )
+                    )
+                    .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent('### Ticket Content'),
+                        new TextDisplayBuilder().setContent(channelTicket.ticketmessage)
+                    )
+                    .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
+                    .addActionRowComponents(
+                        new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+                            new ButtonBuilder()
+                                .setStyle(ButtonStyle.Danger)
+                                .setLabel('Close Ticket')
+                                .setCustomId('close_ticket_mod')
+                                .setDisabled(true),
+                            new ButtonBuilder().setStyle(ButtonStyle.Success).setLabel('Remove Ban').setCustomId('unban_user').setDisabled(true)
+                        )
+                    )
+
+                await Interaction.update({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2,
+                })
+
+                const channel = Interaction.channel as TextChannel
+
+                channel.send({
+                    content: 'The ticket has been closed by a Moderator.',
+                })
+
+                channel.lockPermissions()
+                channel.setParent(process.env.CLOSED_TICKET_CATEGORY)
             } catch (e) {
                 errorLog(e)
             }
-
-            const DMChannel = await Interaction.user.createDM()
-            DMChannel.send({
-                content: 'A moderator has closed the ticket.',
-            })
-
-            db.prepare(`UPDATE channels SET active = 0 WHERE active = 1 AND discordid = ${userid}`).run()
-
-            const container = new ContainerBuilder()
-                .addSectionComponents(
-                    new SectionBuilder()
-                        .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(
-                                [
-                                    '# Information',
-                                    '__**USER ID**__: `' + userid + '`',
-                                    '__**USERNAME**__: `' + Interaction.user.displayName + '`',
-                                    '__**MODERATION ACTION**__:' + ban ? 'Not banned' : 'banned',
-                                    '__**REASON**__:' + ban ? 'No reason' : ban!.reason,
-                                    '',
-                                ].join('\n')
-                            )
-                        )
-                        .setThumbnailAccessory(
-                            new ThumbnailBuilder().setURL(
-                                channelTicket.userimage || 'https://dweeb.faizo.net/media/defaults/dweeb-default-thumbnail.jpg'
-                            )
-                        )
-                )
-                .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent('### Ticket Content'),
-                    new TextDisplayBuilder().setContent(channelTicket.ticketmessage)
-                )
-                .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
-                .addActionRowComponents(
-                    new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-                        new ButtonBuilder().setStyle(ButtonStyle.Danger).setLabel('Close Ticket').setCustomId('close_ticket_mod').setDisabled(true),
-                        new ButtonBuilder().setStyle(ButtonStyle.Success).setLabel('Remove Ban').setCustomId('unban_user').setDisabled(true)
-                    )
-                )
-
-            await Interaction.update({
-                components: [container],
-                flags: MessageFlags.IsComponentsV2,
-            })
-
-            const channel = Interaction.channel as TextChannel
-
-            channel.send({
-                content: 'The ticket has been closed by a Moderator.',
-            })
-
-            channel.lockPermissions()
-            channel.setParent(process.env.CLOSED_TICKET_CATEGORY)
         }
     } catch (e) {
         errorLog('closeTicket ' + e)

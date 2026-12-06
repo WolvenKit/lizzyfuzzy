@@ -73,7 +73,7 @@ export default event('interactionCreate', async ({ client }, Interaction) => {
             if (differenceInSeconds < 60) return
             if (!newChannel.deletable) return
 
-            log('Voice Channel' + newChannel.id + 'has timed out and been deleted.')
+            log('Voice Channel' + newChannel.id + 'has timed out and has been deleted.')
 
             if (!newChannel) return
 

@@ -1,6 +1,7 @@
 import Database from 'bun:sqlite'
 import { log } from 'src/utils'
-import { Experience } from 'src/types/database'
+import { Channel, Experience } from 'src/types/database'
+import { User } from 'discord.js'
 
 const db = new Database('./database/database.sqlite')
 
@@ -97,4 +98,24 @@ export function personalLeaderboard(guildid: string, userid: string) {
         .get() as Experience
 
     return data
+}
+
+export function reopenTicket(ticketNumber: number) {
+    const trueNumber = ticketNumber - 1
+
+    const channel = db.query(`SELECT * FROM channels WHERE id = ${trueNumber} AND active = 1`).get() as Channel
+
+    if (!channel || !channel.discordid) return
+
+    db.prepare(`UPDATE channels SET active = 1 WHERE active = 0 AND discordid = ${channel.channelid}`).run()
+}
+
+export function forCloseTicket(ticketNumber: number) {
+    const trueNumber = ticketNumber - 1
+
+    const channel = db.query(`SELECT * FROM channels WHERE id = ${trueNumber} AND active = 1`).get() as Channel
+
+    if (!channel || !channel.discordid) return
+
+    db.prepare(`UPDATE channels SET active = 0 WHERE active = 1 AND discordid = ${channel.channelid}`).run()
 }

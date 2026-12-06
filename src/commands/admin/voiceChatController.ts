@@ -12,7 +12,7 @@ import {
     TextChannel,
     MessageFlags,
 } from 'discord.js'
-import { command } from 'utils'
+import { command, errorLog } from 'utils'
 import { registerVoiceChatController } from 'src/scripts/interactionQuerries'
 
 const meta = new SlashCommandBuilder()
@@ -72,8 +72,6 @@ export default command(meta, async ({ interaction }) => {
 
         if (!categoryid) return Error
 
-        console.log(message.guildId, message.id, minrole, moderatorrole, categoryid)
-
         registerVoiceChatController(message.guildId, message.id, minrole, moderatorrole, categoryid)
 
         interaction.reply({
@@ -81,6 +79,6 @@ export default command(meta, async ({ interaction }) => {
             flags: MessageFlags.Ephemeral,
         })
     } catch (e) {
-        console.log(e)
+        errorLog(e)
     }
 })
