@@ -34,7 +34,7 @@ export default command(meta, async ({ interaction }) => {
         channel.setParent(process.env.OPEN_TICKET_CATEGORY)
 
         interaction.reply({
-            content: `Force Closed Ticket No. ${ticketNumber}`,
+            content: `Fixed Ticket No. ${ticketNumber}`,
             flags: MessageFlags.Ephemeral,
         })
     } catch (e) {

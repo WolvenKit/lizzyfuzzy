@@ -101,9 +101,7 @@ export function personalLeaderboard(guildid: string, userid: string) {
 }
 
 export function reopenTicket(ticketNumber: number) {
-    const trueNumber = ticketNumber - 1
-
-    const channel = db.query(`SELECT * FROM channels WHERE id = ${trueNumber} AND active = 1`).get() as Channel
+    const channel = db.query(`SELECT * FROM channels WHERE id = ${ticketNumber} AND active = 1`).get() as Channel
     console.log(channel)
 
     if (!channel || !channel.discordid) return
@@ -114,9 +112,7 @@ export function reopenTicket(ticketNumber: number) {
 }
 
 export function fixbrokenTicket(ticketNumber: number) {
-    const trueNumber = ticketNumber - 1
-
-    const channel = db.query(`SELECT * FROM channels WHERE id = ${trueNumber} AND active = 0`).get() as Channel
+    const channel = db.query(`SELECT * FROM channels WHERE id = ${ticketNumber} AND active = 0`).get() as Channel
     console.log(channel)
 
     if (!channel || !channel.discordid) return
@@ -126,9 +122,7 @@ export function fixbrokenTicket(ticketNumber: number) {
 }
 
 export function forCloseTicket(ticketNumber: number) {
-    const trueNumber = ticketNumber - 1
-
-    const channel = db.query(`SELECT * FROM channels WHERE id = ${trueNumber} AND active = 1`).get() as Channel
+    const channel = db.query(`SELECT * FROM channels WHERE id = ${ticketNumber} AND active = 1`).get() as Channel
     console.log(channel)
 
     if (!channel || !channel.discordid) return
