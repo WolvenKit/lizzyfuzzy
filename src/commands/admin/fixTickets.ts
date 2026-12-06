@@ -16,7 +16,7 @@ export default command(meta, async ({ interaction }) => {
         if (!interaction.channel?.isTextBased) return
 
         const ticketNumber = interaction.options.getNumber('ticketnumber', true)
-        const status = interaction.options.getBoolean('ticketnumber', true)
+        const status = interaction.options.getBoolean('activestatus', true)
 
         const action = fixbrokenTicket(ticketNumber, status)
 
