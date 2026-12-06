@@ -108,7 +108,21 @@ export function reopenTicket(ticketNumber: number) {
 
     if (!channel || !channel.discordid) return
 
-    return db.prepare(`UPDATE channels SET active = 1 WHERE active = 0 AND discordid = ${channel.channelid}`).run()
+    const action = db.prepare(`UPDATE channels SET active = 1 WHERE active = 0 AND discordid = ${channel.discordid}`).run()
+
+    return { action, channel }
+}
+
+export function fixbrokenTicket(ticketNumber: number) {
+    const trueNumber = ticketNumber - 1
+
+    const channel = db.query(`SELECT * FROM channels WHERE id = ${trueNumber} AND active = 0`).get() as Channel
+    console.log(channel)
+
+    if (!channel || !channel.discordid) return
+
+    const action = db.prepare(`UPDATE channels SET active = 1 WHERE active = 0 AND discordid = ${channel.discordid}`).run()
+    return { action, channel }
 }
 
 export function forCloseTicket(ticketNumber: number) {
@@ -119,5 +133,6 @@ export function forCloseTicket(ticketNumber: number) {
 
     if (!channel || !channel.discordid) return
 
-    return db.prepare(`UPDATE channels SET active = 0 WHERE active = 1 AND discordid = ${channel.channelid}`).run()
+    const action = db.prepare(`UPDATE channels SET active = 0 WHERE active = 1 AND discordid = ${channel.discordid}`).run()
+    return { action, channel }
 }

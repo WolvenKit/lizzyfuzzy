@@ -1,4 +1,4 @@
-import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js'
+import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder, ChannelType } from 'discord.js'
 import { command, errorLog } from 'utils'
 import { reopenTicket } from 'src/scripts/interactionQuerries'
 
@@ -17,12 +17,20 @@ export default command(meta, async ({ interaction }) => {
 
         const action = reopenTicket(ticketNumber)
 
-        if (!action || action.changes == 0) {
+        if (!action || action.action.changes == 0) {
             return interaction.reply({
                 content: `Error with reopening Ticket No. ${ticketNumber}`,
                 flags: MessageFlags.Ephemeral,
             })
         }
+
+        const channelId = action.channel.channelid
+
+        const channel = await interaction.guild.channels.fetch(channelId)
+
+        if (!channel || channel.type != ChannelType.GuildText) return
+
+        channel.setParent(process.env.OPEN_TICKET_CATEGORY)
 
         interaction.reply({
             content: `Reopened Ticket No. ${ticketNumber}`,
