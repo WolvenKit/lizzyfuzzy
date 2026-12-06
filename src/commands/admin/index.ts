@@ -1,5 +1,5 @@
 import forCloseTicket from './forCloseTicket'
 import reopenTicket from './reopenTicket'
-import voiceChatController from './voiceChatController'
+// import voiceChatController from './voiceChatController'
 
 export default [forCloseTicket, reopenTicket]

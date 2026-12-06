@@ -107,7 +107,7 @@ export function reopenTicket(ticketNumber: number) {
 
     if (!channel || !channel.discordid) return
 
-    db.prepare(`UPDATE channels SET active = 1 WHERE active = 0 AND discordid = ${channel.channelid}`).run()
+    return db.prepare(`UPDATE channels SET active = 1 WHERE active = 0 AND discordid = ${channel.channelid}`).run()
 }
 
 export function forCloseTicket(ticketNumber: number) {
@@ -117,5 +117,5 @@ export function forCloseTicket(ticketNumber: number) {
 
     if (!channel || !channel.discordid) return
 
-    db.prepare(`UPDATE channels SET active = 0 WHERE active = 1 AND discordid = ${channel.channelid}`).run()
+    return db.prepare(`UPDATE channels SET active = 0 WHERE active = 1 AND discordid = ${channel.channelid}`).run()
 }
