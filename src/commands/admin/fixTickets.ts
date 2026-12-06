@@ -7,6 +7,7 @@ const meta = new SlashCommandBuilder()
     .setName('fix_ticket')
     .setDescription('Initiate Voice Chat Controller')
     .addNumberOption((num) => num.setName('ticketnumber').setDescription('Choose which ticket').setRequired(true))
+    .addBooleanOption((bool) => bool.setName('activestatus').setDescription('is ticket Active?').setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
 
 export default command(meta, async ({ interaction }) => {
@@ -15,8 +16,9 @@ export default command(meta, async ({ interaction }) => {
         if (!interaction.channel?.isTextBased) return
 
         const ticketNumber = interaction.options.getNumber('ticketnumber', true)
+        const status = interaction.options.getBoolean('ticketnumber', true)
 
-        const action = fixbrokenTicket(ticketNumber)
+        const action = fixbrokenTicket(ticketNumber, status)
 
         if (!action || action.action.changes == 0) {
             return interaction.reply({
@@ -24,14 +26,6 @@ export default command(meta, async ({ interaction }) => {
                 flags: MessageFlags.Ephemeral,
             })
         }
-
-        const channelId = action.channel.channelid
-
-        const channel = await interaction.guild.channels.fetch(channelId)
-
-        if (!channel || channel.type != ChannelType.GuildText) return
-
-        channel.setParent(process.env.OPEN_TICKET_CATEGORY)
 
         interaction.reply({
             content: `Fixed Ticket No. ${ticketNumber}`,
